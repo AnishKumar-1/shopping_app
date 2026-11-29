@@ -133,13 +133,16 @@ data "aws_iam_policy_document" "ecr_push_policy" {
       "ecr:InitiateLayerUpload",
       "ecr:UploadLayerPart",
       "ecr:CompleteLayerUpload",
-      "ecr:PutImage"
+      "ecr:PutImage",
+      "ecr:BatchGetImage",
+      "ecr:GetDownloadUrlForLayer",
     ]
 
     resources = [
       aws_ecr_repository.product_service.arn
     ]
   }
+
 }
 
 
