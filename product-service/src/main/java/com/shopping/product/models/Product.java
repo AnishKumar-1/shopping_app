@@ -12,6 +12,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 
 @Entity
@@ -24,26 +25,21 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name="product_name",nullable = false)
+    @Column(nullable = false)
     private String name;
-    @Column(name="product_description")
     private String description;
-    @Column(name="product_status")
     @Enumerated(EnumType.STRING)
     private Status status=Status.ACTIVE;
-    @Column(name="product_price")
     private BigDecimal price;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
-    @NotNull
-    @Column(name="img_url",columnDefinition = "TEXT")
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
     @CreatedDate
-    @Column(name = "created_at")
-    private Instant createdAt;
+    @Column(name="updated_at",updatable = false)
+    private LocalDateTime createdAt;
     @LastModifiedDate
-    @Column(name="updated_at")
-    private Instant updatedAt;
-
+    @Column(name = "created_at")
+    private LocalDateTime updatedAt;
 }
