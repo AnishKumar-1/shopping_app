@@ -7,6 +7,7 @@ on:
     paths:
       - 'product-service/**'
       - '.github/workflows/**'
+
   push:
     branches:
       - main
@@ -35,7 +36,7 @@ jobs:
         run: mvn -B clean package -Dspring.profiles.active=test
 
 
-  # CD: Build and push Docker image only after merging into main
+  # CD: Build, push and deploy to ECS
   build-and-push:
     needs: build-and-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -63,11 +64,28 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build and Push Docker Image
+        id: build-image
         uses: docker/build-push-action@v6
         with:
           context: ./product-service
           file: ./product-service/Dockerfile
           push: true
-          tags: |
-            ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
-            ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:1.0.0 
+          tags: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+
+      # Update the existing ECS task definition with the new image
+      - name: Render ECS Task Definition
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition-family: product-service-task
+          container-name: product-service
+          image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+
+      # Deploy the updated task definition
+      - name: Deploy to Amazon ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: product-service
+          cluster: shopping-cluster
+          wait-for-service-stability: true

@@ -33,3 +33,25 @@ resource "aws_iam_role_policy_attachment" "ecs_task_execution_policy" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
   role       = aws_iam_role.ecs_task_execution_role.name
 }
+
+//# Allow ECS to retrieve Product Service DB password
+resource "aws_iam_role_policy" "ecs_read_db_password" {
+
+  name = "ECSReadProductServiceDBPassword"
+  role = aws_iam_role.ecs_task_execution_role.name
+
+  policy = jsonencode(
+    {
+      Version = "2012-10-17"
+      Statement = [
+        {
+          Effect = "Allow"
+          Action = [
+            "ssm:GetParameters"
+          ]
+          Resource = "arn:aws:ssm:ap-south-1:191261937195:parameter/shopping-app/product-service/DB_PASSWORD"
+        }
+      ]
+    }
+  )
+}

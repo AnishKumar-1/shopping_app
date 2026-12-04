@@ -30,14 +30,18 @@ resource "aws_ecs_task_definition" "product_service" {
           value = aws_db_instance.shopping_db.username
         },
         {
-          name  = "DB_PASSWORD"
-          value = aws_db_instance.shopping_db.password
-        },
-        {
           name  = "SPRING_PROFILES_ACTIVE"
           value = "prod"
         }
       ]
+
+      secrets = [
+        {
+          name      = "DB_PASSWORD"
+          valueFrom = "arn:aws:ssm:ap-south-1:191261937195:parameter/shopping-app/product-service/DB_PASSWORD"
+        }
+      ]
+
 
       logConfiguration = {
         logDriver = "awslogs"
