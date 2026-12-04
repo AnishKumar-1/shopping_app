@@ -172,3 +172,60 @@ output "github_actions_role_arn" {
   description = "IAM role ARN assumed by GitHub Actions"
   value       = aws_iam_role.github_actions_ecr.arn
 }
+
+
+
+# =====================================================
+# 8. ECS Deployment Permissions for GitHub Actions
+# =====================================================
+
+data "aws_iam_policy_document" "ecs_deployment_policy" {
+
+  statement {
+    sid    = "ECSDeployment"
+    effect = "Allow"
+
+    actions = [
+      "ecs:RegisterTaskDefinition",
+      "ecs:DescribeTaskDefinition",
+      "ecs:UpdateService",
+      "ecs:DescribeServices"
+    ]
+
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "PassECSExecutionRole"
+    effect = "Allow"
+
+    actions = [
+      "iam:PassRole"
+    ]
+
+    resources = [
+      "arn:aws:iam::191261937195:role/shopping-ecs-task-execution-role"
+    ]
+
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+
+      values = [
+        "ecs-tasks.amazonaws.com"
+      ]
+    }
+  }
+}
+
+# =====================================================
+# 9. Attach ECS Deployment Permissions
+# =====================================================
+
+resource "aws_iam_role_policy" "github_ecs_deployment" {
+  name = "GitHubECSDeploymentPolicy"
+
+  role = aws_iam_role.github_actions_ecr.id
+
+  policy = data.aws_iam_policy_document.ecs_deployment_policy.json
+}
