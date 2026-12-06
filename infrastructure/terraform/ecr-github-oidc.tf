@@ -189,7 +189,8 @@ data "aws_iam_policy_document" "ecs_deployment_policy" {
       "ecs:RegisterTaskDefinition",
       "ecs:DescribeTaskDefinition",
       "ecs:UpdateService",
-      "ecs:DescribeServices"
+      "ecs:DescribeServices",
+      "ecs:TagResource"
     ]
 
     resources = ["*"]
