@@ -20,7 +20,7 @@ public class CategoryController {
 
     @Autowired
     private CategoryService categoryService;
-
+    //This is to create category
     @PostMapping
     public ResponseEntity<CategoryResponseDto> createCategory(@Valid @RequestBody CreateCategoryDto dto){
       return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.createCategory(dto));
