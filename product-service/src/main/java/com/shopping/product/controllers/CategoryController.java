@@ -39,7 +39,7 @@ public class CategoryController {
         return ResponseEntity.ok(result);
     }
 
-    //delete category by its id
+    //delete category by its ID
     @DeleteMapping("/{id}")
     public ResponseEntity<String> removeCategory(@PathVariable @Min(1) Long id){
         return ResponseEntity.ok(categoryService.removeCategory(id));
