@@ -42,6 +42,8 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
+    env:
+      IMAGE_VERSION: v1.0.0 #image version
     permissions:
       contents: read
       id-token: write
@@ -70,7 +72,7 @@ jobs:
           context: ./product-service
           file: ./product-service/Dockerfile
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+          tags: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.IMAGE_VERSION }}
 
       # Update the existing ECS task definition with the new image
       - name: Render ECS Task Definition
@@ -79,7 +81,7 @@ jobs:
         with:
           task-definition-family: product-service-task
           container-name: product-service
-          image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+          image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.IMAGE_VERSION }}
 
       # Deploy the updated task definition
       - name: Deploy to Amazon ECS
