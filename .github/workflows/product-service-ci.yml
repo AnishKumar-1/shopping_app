@@ -33,7 +33,7 @@ jobs:
 
       - name: Build and Test
         working-directory: ./product-service
-        run: mvn -B clean package -Dspring.profiles.active=test
+        run: mvn clean package
 
 
   # CD: Build, push and deploy to ECS
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      IMAGE_VERSION: v1.0.0 #image version
+      IMAGE_VERSION: v1.1.0 #image version
     permissions:
       contents: read
       id-token: write
