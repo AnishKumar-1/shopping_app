@@ -4,7 +4,7 @@ import com.shopping.product.dtos.categoryDtos.CategoryResponseDto;
 import com.shopping.product.dtos.categoryDtos.CategoryResult;
 import com.shopping.product.dtos.categoryDtos.CategoryUpdateDto;
 import com.shopping.product.dtos.categoryDtos.CreateCategoryDto;
-import com.shopping.product.services.CategoryService;
+//import com.shopping.product.services.CategoryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,38 +18,36 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/categories")
 public class CategoryController {
 
-    @Autowired
-    private CategoryService categoryService;
+//    @Autowired
+//    private CategoryService categoryService;
     //This is to create category
     @PostMapping
-    public ResponseEntity<CategoryResponseDto> createCategory(@Valid @RequestBody CreateCategoryDto dto){
-      return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.createCategory(dto));
+    public ResponseEntity<String> createCategory(@Valid @RequestBody CreateCategoryDto dto){
+      return ResponseEntity.status(HttpStatus.CREATED).body("Category created successfully: " + dto.getName());
     }
     //get category by its id
     @GetMapping("/{id}")
-    public ResponseEntity<CategoryResponseDto> categoryById(@PathVariable @Min(1) Long id ){
-        return ResponseEntity.ok(categoryService.categoryById(id));
+    public ResponseEntity<String> categoryById(@PathVariable @Min(1) Long id ){
+        return ResponseEntity.ok("Category found with id: " + id);
     }
 
     //list all category data
     @GetMapping
-    public ResponseEntity<CategoryResult> allCategories(){
+    public ResponseEntity<String> allCategories(){
         CategoryResult result=new CategoryResult();
-        result.setCategories(categoryService.categories());
-        return ResponseEntity.ok(result);
+//        result.setCategories(categoryService.categories());
+        return ResponseEntity.ok("Category found with all categories: ");
     }
 
     //delete category by its ID
     @DeleteMapping("/{id}")
     public ResponseEntity<String> removeCategory(@PathVariable @Min(1) Long id){
-        return ResponseEntity.ok(categoryService.removeCategory(id));
+        return ResponseEntity.ok("Category found with id: " + id);
     }
 
     //update category name and description
     @PatchMapping("/{id}")
     public ResponseEntity<String> updateCategory(@PathVariable @Min(1) Long id, @RequestBody CategoryUpdateDto categoryUpdateDto){
-     return ResponseEntity.status(HttpStatus.OK).body(categoryService.changeCategoryNameAndDescription(
-                id,categoryUpdateDto
-        ));
+     return ResponseEntity.status(HttpStatus.OK).body("Category found with id: " + id);
     }
 }
