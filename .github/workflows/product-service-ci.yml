@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      IMAGE_VERSION: v1.1.0 #image version
+      IMAGE_VERSION: ${{ github.sha }} # unique tag per commit
     permissions:
       contents: read
       id-token: write
@@ -74,12 +74,19 @@ jobs:
           push: true
           tags: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.IMAGE_VERSION }}
 
-      # Update the existing ECS task definition with the new image
+      # Download the current task definition so we can update its image
+      - name: Download current task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition product-service-task \
+            --query taskDefinition > task-definition.json
+
+      # Replace the image in the task definition with the new tag
       - name: Render ECS Task Definition
         id: task-def
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
-          task-definition-family: product-service-task
+          task-definition: task-definition.json
           container-name: product-service
           image: ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ env.IMAGE_VERSION }}
 

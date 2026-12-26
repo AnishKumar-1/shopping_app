@@ -21,6 +21,9 @@ resource "aws_ecs_service" "product_service" {
   depends_on = [
     aws_lb_listener.alb_listener
   ]
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 
   tags = {
     Name      = "product-service"

@@ -11,7 +11,7 @@ resource "aws_ecs_task_definition" "product_service" {
   container_definitions = jsonencode([
     {
       name      = "product-service"
-      image     = aws_ecr_repository.product_service.repository_url
+      image = "${aws_ecr_repository.product_service.repository_url}:v1.2.0"
       essential = true
 
       portMappings = [
